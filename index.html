@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>衡准 · AI 商机协同工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#16284a;font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f7fc}
+header{display:flex;align-items:center;gap:11px;padding:20px max(6vw,20px);font-size:20px;font-weight:670;background:white;border-bottom:1px solid #e3e8f3}
+header span{font-weight:520;color:#4e6081;font-size:15px;border-left:1px solid #d8deea;padding-left:15px;margin-left:5px}
+main{width:min(510px,92vw);margin:17vh auto 0;background:white;border:1px solid #dce5fa;box-shadow:0 12px 42px #1b397309;padding:38px;border-radius:20px}
+h1{margin:20px 0 7px;line-height:1.4;font-size:25px;letter-spacing:-.5px}
+p{color:#526785;margin:0;max-width:370px;font-size:15px}
+.icon{background:#eff4ff;border-radius:14px;display:grid;place-items:center;width:52px;height:52px}
+@media(max-width:490px){main{padding:28px 24px}header{font-size:17px}header span{font-size:14px}}
+</style>
+</head><body>
+<header><svg width="33" height="33" viewBox="0 0 38 38" fill="none"><path fill="#335df5" d="M2 23 30 4l-7 13-16 11z"/><path fill="#183ace" d="M10 31 36 12 26 32H10z"/><path fill="#71adff" d="m2 23 8-14 13-4z"/></svg>衡准 <span>AI 商机协同工作台</span></header>
+<main role="status">
+<div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" stroke-linecap="round" fill="none" stroke="#3158ed" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg></div>
+<h1>请使用专属评审链接</h1><p>请从产品说明中点击「进入评审工作台」，或在电脑上打开随附的 HTML 文件。</p></main>
+<script>
+;(async()=>{
+ const title=document.querySelector('h1'),p=document.querySelector('p')
+ const given=location.hash.slice(1)
+ let pass=given
+ if(!pass)try{pass=sessionStorage.getItem('hengzhun.invite.v1')}catch{}
+ if(!pass)return
+ if(!crypto.subtle){title.textContent='需要安全连接';p.textContent='请在 Chrome 或 Edge 中打开完整的 HTTPS 评审链接。';return}
+ title.textContent='正在打开工作台';p.textContent='正在载入评审资料…'
+ try {
+  if(!/^[A-Za-z0-9_-]{43}$/.test(pass))throw Error()
+  const decode=s=>Uint8Array.from(atob(s.replace(/_/g,'/').replace(/-/g,'+')),c=>c.charCodeAt(0))
+  const key=await crypto.subtle.importKey('raw',decode(pass),{name:'AES-GCM'},false,['decrypt'])
+  const file=await fetch('./app.bin',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
+  if(!file.ok)throw Error('fetch')
+  const payload=new Uint8Array(await file.arrayBuffer())
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12))
+  const html=new TextDecoder().decode(plain)
+  try{sessionStorage.setItem('hengzhun.invite.v1',pass);history.replaceState(null,'',location.pathname)}catch{}
+  document.open()
+  document.write(html)
+  document.close()
+ }catch(e){
+  title.textContent='未能打开工作台'
+  p.textContent='请用完整的评审链接重新打开。若网络受限，双击附件中的 HTML 也能进入。'
+ }
+})()
+</script></body></html>
